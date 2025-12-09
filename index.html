@@ -1,55 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sortable</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Superheroes Organizer</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-    <div class="nav">
-        <a href="/index.html">Sortable</a>
-        <input type="search" id="site-search" name="serch-bar" placeholder="search..." />
-        <select id="select">
-            <option value="10">10</option>
-            <option value="20" selected>20</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-            <option value="all result">all result</option>
-        </select>
+
+    <h1>Superheroes Database 🦸‍♂️</h1>
+
+    <div class="controls">
+        <div>
+            <label>Search:</label>
+            <input type="text" id="searchInput" placeholder="Search by name...">
+        </div>
+        <div>
+            <label>Page Size:</label>
+            <select id="pageSizeSelect">
+                <option value="10">10</option>
+                <option value="20" selected>20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="all">All</option>
+            </select>
+        </div>
     </div>
-        <br><br>
-        <table>
-            <thead>
-                <tr>
-                    <th rowspan="2">Icon</th>
-                    <th rowspan="2" id="name">Name</th>
-                    <th rowspan="2" id="full">Full Name</th>
-                    <th colspan="6">Powerstats</th>
-                    <th rowspan="2" id="race">Race</th>
-                    <th rowspan="2" id="gender">Gender</th>
-                    <th rowspan="2" id="height">Height</th>
-                    <th rowspan="2" id="weight">Weight</th>
-                    <th rowspan="2" id="birth">Place Of Birth</th>
-                    <th rowspan="2" id="alignment">Alignment</th>
-                </tr>
-                <tr>
-                    <th id="combat">combat</th>
-                    <th id="durability">durability</th>
-                    <th id="intelligence">intelligence</th>
-                    <th id="power">power</th>
-                    <th id="speed">speed</th>
-                    <th id="strength">strength</th>
-                </tr>
-            </thead>
-            <tbody>
 
-            </tbody>
-        </table>
-        <div class="pagination"></div>
+    <table>
+        <thead>
+            <tr>
+                <th>Icon</th>
+                <th onclick="sortTable('name')">Name ↕</th>
+                <th onclick="sortTable('fullName')">Full Name ↕</th>
+                <th onclick="sortTable('intelligence')">Stats (Int) ↕</th>
+                <th onclick="sortTable('race')">Race ↕</th>
+                <th onclick="sortTable('gender')">Gender ↕</th>
+                <th onclick="sortTable('height')">Height ↕</th>
+                <th onclick="sortTable('weight')">Weight ↕</th>
+                <th>Place of Birth</th>
+                <th>Alignment</th>
+            </tr>
+        </thead>
+        <tbody id="heroesTableBody"></tbody>
+    </table>
+
+    <div class="pagination">
+        <button id="prevBtn" onclick="prevPage()">Previous</button>
+        <span id="pageInfo">Page 1</span>
+        <button id="nextBtn" onclick="nextPage()">Next</button>
+    </div>
+
+    <script src="js/script.js"></script>
 </body>
-<script src="script.js"></script>
-
 </html>
