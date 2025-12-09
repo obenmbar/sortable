@@ -45,47 +45,78 @@ function initSelectLinstener() {
   });
 }
 
-function sorter(attr) {
-  allHeros.sort((a, b) => {
-    let aV = a[attr];
-    let bV = b[attr];
+let lastClicked = "";
+let ascending = true;
+
+function splitDashes(attr) {
+  let heros = [];
+  let dashes = [];
+
+  for (let i = 0; i < allHeros.length; i++) {
+    let hero = allHeros[i];
+
+    if (typeof hero[attr] === "string") {
+      if (hero[attr].includes("-")) {
+        dashes.push(hero);
+        continue;
+      }
+    }
+    heros.push(hero);
+  }
+
+  return [heros, dashes];
+}
+
+function toggleSort(attr) {
+  if (lastClicked === attr) {
+    ascending = !ascending;
+  } else {
+    ascending = true;
+  }
+
+  let parts = splitDashes(attr);
+
+  parts[0].sort((a, b) => {
+    let aV = a[attr] === "-" ? null : a[attr];
+    let bV = b[attr] === "-" ? null : b[attr];
+
+    if (attr === "weight") {
+      aV = parseInt(aV);
+      bV = parseInt(bV);
+    } else if (attr === "height") {
+      if (aV.includes("meters")) {
+        aV = parseInt(aV) * 100;
+      } else {
+        aV = parseInt(aV);
+      }
+
+      if (bV.includes("meters")) {
+        bV = parseInt(bV) * 100;
+      } else {
+        bV = parseInt(bV);
+      }
+    }
 
     const aNum = Number(aV);
     const bNum = Number(bV);
 
+    if (aV === null && bV !== null) return 1;
+    if (aV !== null && bV === null) return -1;
+    if (aV === null && bV === null) return 0;
+
     if (!isNaN(aNum) && !isNaN(bNum)) {
-      return aNum - bNum;
+      return ascending ? aNum - bNum : bNum - aNum;
     }
 
-    if (aV === "-" && bV !== "-") return 1;
-    if (aV !== "-" && bV === "-") return -1;
-    if (aV === "-" && bV === "-") return 0;
-
-    return String(aV).toLowerCase().localeCompare(String(bV).toLowerCase());
-  });
-}
-
-let lastClicked = "";
-
-function reverse(attr) {
-  let heros = [];
-  let dashes = [];
-  for (let i = allHeros.length - 1; i >= 0; i--) {
-    let hero = allHeros[i];
-    if (hero[attr] === "-") {
-      dashes.push(hero);
-    } else {
-      heros.push(hero);
-    }
-  }
-
-  allHeros.forEach((h) => {
-    console.log(h.full);
+    return ascending
+      ? String(aV).toLowerCase().localeCompare(String(bV).toLowerCase())
+      : String(bV).toLowerCase().localeCompare(String(aV).toLowerCase());
   });
 
-  allHeros = heros.concat(dashes);
+  lastClicked = attr;
 
-  allHeros = heros;
+  allHeros = parts[0].concat(parts[1]);
+  fillTable();
 }
 
 function initHeadsListners() {
@@ -93,15 +124,7 @@ function initHeadsListners() {
 
   for (const head of heads) {
     head.addEventListener("click", () => {
-      sorter(head.id);
-
-      if (head.id === lastClicked) {
-        reverse(head.id);
-      }
-
-      lastClicked = head.id;
-
-      fillTable();
+      toggleSort(head.id);
     });
   }
 }
@@ -120,8 +143,11 @@ function parseData(heros) {
     h.strength = hero.powerstats.strength || "-";
     h.race = hero.appearance.race || "-";
     h.gender = hero.appearance.gender || "-";
-    h.height = hero.appearance.height[0] || "0";
-    h.weight = hero.appearance.weight[0] || "0";
+    h.height = hero.appearance.height[1] || "0 cm";
+    h.weight = hero.appearance.weight[0] || "- lb";
+    if (/[-]/.test(h.weight)) {
+      h.weight = "-";
+    }
     h.birth = hero.biography.placeOfBirth || "-";
     h.alignment = hero.biography.alignment || "-";
     return h;
@@ -154,8 +180,6 @@ prev.onclick = function () {
   fillTable();
 };
 
-// let f = 0;
-
 function fillTable() {
   let tbody = document.getElementsByTagName("tbody")[0];
 
@@ -163,14 +187,6 @@ function fillTable() {
   let end = Math.min(start + rows, allHeros.length);
 
   let currHeros = allHeros.slice(start, end);
-
-  // if (f === 2) {
-  //   allHeros.forEach((h) => {
-  //     console.log(h.full);
-  //   });
-  // }
-
-  // f++;
 
   tbody.innerHTML = "";
 
