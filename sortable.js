@@ -1,40 +1,52 @@
 let allHeros = [];
-let currHeros = [];
 let currentPage = 1;
 let rows = 20;
+let page = document.getElementById("pagination");
+let prev = document.getElementById("prevPage");
+let next = document.getElementById("nextPage");
 
 fetch("https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json")
   .then((response) => response.json())
   .then((heros) => {
     allHeros = parseData(heros);
-    currHeros = allHeros.slice(0, rows);
-    fillTable(currHeros, rows);
-    initSelectLinstener(heros);
+    // currHeros = allHeros.slice(0, rows);
+    page.textContent = currentPage;
+    //
+    fillTable();
+    //
+    initSelectLinstener();
+    //
     initHeadsListners(heros);
   });
 
-document.getElementById("nextPage").onclick = function () {
-  currentPage++;
-  currHeros = fillTable(heros);
-};
+function reset() {
+  currentPage = 1;
+  page.textContent = currentPage;
+  prev.disabled = true;
+  next.disabled = false;
+}
 
-function initSelectLinstener(heros) {
+function initSelectLinstener() {
   let select = document.getElementById("select");
 
   select.addEventListener("input", () => {
-    currVal = select.value;
+    reset();
 
-    if (currVal === "all") {
-      currVal = heros.length;
+    rows = select.value;
+
+    if (rows === "all") {
+      rows = allHeros.length;
+      prev.disabled = true;
+      next.disabled = true;
     }
-    currVal = Number(currVal);
+    rows = Number(rows);
 
-    fillTable(heros, currVal);
+    fillTable();
   });
 }
 
-function sorter(heros, attr) {
-  heros.sort((a, b) => {
+function sorter(attr) {
+  allHeros.sort((a, b) => {
     let aV = a[attr];
     let bV = b[attr];
 
@@ -51,28 +63,45 @@ function sorter(heros, attr) {
 
     return String(aV).toLowerCase().localeCompare(String(bV).toLowerCase());
   });
-
-  // heros.forEach((hero) => {
-  //   console.log(hero.durability);
-  // });
 }
 
-function initHeadsListners(heros) {
+let lastClicked = "";
+
+function reverse(attr) {
+  let heros = [];
+  let dashes = [];
+  for (let i = allHeros.length - 1; i >= 0; i--) {
+    let hero = allHeros[i];
+    if (hero[attr] === "-") {
+      dashes.push(hero);
+    } else {
+      heros.push(hero);
+    }
+  }
+
+  allHeros.forEach((h) => {
+    console.log(h.full);
+  });
+
+  allHeros = heros.concat(dashes);
+
+  allHeros = heros;
+}
+
+function initHeadsListners() {
   let heads = document.getElementsByTagName("th");
 
   for (const head of heads) {
     head.addEventListener("click", () => {
-      sorter(heros, head.id);
+      sorter(head.id);
 
-      console.log("here");
+      if (head.id === lastClicked) {
+        reverse(head.id);
+      }
 
-      // if (head.id === lastClick) {
-      //   heros.reverse();
-      // } else {
-      //   lastClick = head.id;
-      // }
+      lastClicked = head.id;
 
-      fillTable(heros, currVal);
+      fillTable();
     });
   }
 }
@@ -91,38 +120,79 @@ function parseData(heros) {
     h.strength = hero.powerstats.strength || "-";
     h.race = hero.appearance.race || "-";
     h.gender = hero.appearance.gender || "-";
-    h.height = hero.appearance.height[1] || "-";
-    h.weight = hero.appearance.weight[1] || "-";
+    h.height = hero.appearance.height[0] || "0";
+    h.weight = hero.appearance.weight[0] || "0";
     h.birth = hero.biography.placeOfBirth || "-";
     h.alignment = hero.biography.alignment || "-";
     return h;
   });
 }
 
+next.onclick = function () {
+  if (currentPage < Math.ceil(allHeros.length / rows)) {
+    currentPage++;
+    prev.disabled = false;
+  } else {
+    next.disabled = true;
+  }
+
+  page.textContent = currentPage;
+
+  fillTable();
+};
+
+prev.onclick = function () {
+  if (currentPage > 1) {
+    currentPage--;
+    next.disabled = false;
+  } else {
+    prev.disabled = true;
+  }
+
+  page.textContent = currentPage;
+
+  fillTable();
+};
+
+// let f = 0;
+
 function fillTable() {
   let tbody = document.getElementsByTagName("tbody")[0];
+
+  let start = rows * (currentPage - 1);
+  let end = Math.min(start + rows, allHeros.length);
+
+  let currHeros = allHeros.slice(start, end);
+
+  // if (f === 2) {
+  //   allHeros.forEach((h) => {
+  //     console.log(h.full);
+  //   });
+  // }
+
+  // f++;
 
   tbody.innerHTML = "";
 
   currHeros.forEach((hero) => {
     let row = document.createElement("tr");
     row.innerHTML = `
-      <td><img src="${hero.image}"></td>
-      <td>${hero.name}</td>
-      <td>${hero.full}</td>
-      <td>${hero.intelligence}</td>
-      <td>${hero.strength}</td>
-      <td>${hero.speed}</td>
-      <td>${hero.durability}</td>
-      <td>${hero.power}</td>
-      <td>${hero.combat}</td>
-      <td>${hero.race}</td>
-      <td>${hero.gender}</td>
-      <td>${hero.height}</td>
-      <td>${hero.weight}</td>
-      <td>${hero.birth}</td>
-      <td>${hero.alignment}</td>
-    `;
+        <td><img src="${hero.image}"></td>
+        <td>${hero.name}</td>
+        <td>${hero.full}</td>
+        <td>${hero.combat}</td>
+        <td>${hero.durability}</td>
+        <td>${hero.intelligence}</td>
+        <td>${hero.power}</td>
+        <td>${hero.speed}</td>
+        <td>${hero.strength}</td>
+        <td>${hero.race}</td>
+        <td>${hero.gender}</td>
+        <td>${hero.height}</td>
+        <td>${hero.weight}</td>
+        <td>${hero.birth}</td>
+        <td>${hero.alignment}</td>
+      `;
     tbody.appendChild(row);
   });
 }
