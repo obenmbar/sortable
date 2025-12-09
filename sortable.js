@@ -130,15 +130,17 @@ function toggleSort(attr) {
 // Initializes click listeners for sorting headers and input listener for search functionality
 function initHeadsListners() {
   let heads = document.getElementsByTagName("th");
+  let search = document.getElementsByTagName("input")[0];
 
   for (const head of heads) {
     head.addEventListener("click", () => {
+      search.value = ""
       reset();
+
       toggleSort(head.id);
     });
-  }
 
-  let search = document.getElementsByTagName("input")[0];
+  }
 
   search.addEventListener("input", (input) => {
     reset();
@@ -158,7 +160,7 @@ function initHeadsListners() {
     }
 
     fillTable();
-    
+
     displayedHeros = [...allHeros];
   });
 }
