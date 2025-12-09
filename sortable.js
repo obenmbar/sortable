@@ -127,7 +127,7 @@ function initHeadsListners() {
 
   for (const head of heads) {
     head.addEventListener("click", () => {
-      reset()
+      reset();
       toggleSort(head.id);
     });
   }
@@ -153,6 +153,7 @@ function initHeadsListners() {
 
     fillTable();
 
+    displayedHeros = [...allHeros];
   });
 }
 
