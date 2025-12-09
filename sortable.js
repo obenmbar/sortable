@@ -5,11 +5,13 @@ let page = document.getElementById("pagination");
 let prev = document.getElementById("prevPage");
 let next = document.getElementById("nextPage");
 
+let displayedHeros = [];
+
 fetch("https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json")
   .then((response) => response.json())
   .then((heros) => {
     allHeros = parseData(heros);
-    // currHeros = allHeros.slice(0, rows);
+    displayedHeros = [...allHeros];
     page.textContent = currentPage;
     //
     fillTable();
@@ -52,15 +54,14 @@ function splitDashes(attr) {
   let heros = [];
   let dashes = [];
 
-  for (let i = 0; i < allHeros.length; i++) {
-    let hero = allHeros[i];
+  for (let i = 0; i < displayedHeros.length; i++) {
+    let hero = displayedHeros[i];
 
-    if (typeof hero[attr] === "string") {
-      if (hero[attr].includes("-")) {
-        dashes.push(hero);
-        continue;
-      }
+    if (typeof hero[attr] === "string" && hero[attr].includes("-")) {
+      dashes.push(hero);
+      continue;
     }
+
     heros.push(hero);
   }
 
@@ -115,7 +116,9 @@ function toggleSort(attr) {
 
   lastClicked = attr;
 
-  allHeros = parts[0].concat(parts[1]);
+  displayedHeros = parts[0].concat(parts[1]);
+
+  currentPage = 1;
   fillTable();
 }
 
@@ -124,9 +127,33 @@ function initHeadsListners() {
 
   for (const head of heads) {
     head.addEventListener("click", () => {
+      reset()
       toggleSort(head.id);
     });
   }
+
+  let search = document.getElementsByTagName("input")[0];
+
+  search.addEventListener("input", (input) => {
+    reset();
+
+    let val = input.target.value;
+
+    displayedHeros = displayedHeros.filter((hero) => {
+      let name = hero.name.toLowerCase();
+
+      val = val.toLowerCase();
+
+      return name.includes(val);
+    });
+
+    if (val === "") {
+      displayedHeros = [...allHeros];
+    }
+
+    fillTable();
+
+  });
 }
 
 function parseData(heros) {
@@ -143,7 +170,10 @@ function parseData(heros) {
     h.strength = hero.powerstats.strength || "-";
     h.race = hero.appearance.race || "-";
     h.gender = hero.appearance.gender || "-";
-    h.height = hero.appearance.height[1] || "0 cm";
+    h.height = hero.appearance.height[1] || "-";
+    if (/[-]/.test(h.height)) {
+      h.height = "-";
+    }
     h.weight = hero.appearance.weight[0] || "- lb";
     if (/[-]/.test(h.weight)) {
       h.weight = "-";
@@ -155,28 +185,21 @@ function parseData(heros) {
 }
 
 next.onclick = function () {
-  if (currentPage < Math.ceil(allHeros.length / rows)) {
-    currentPage++;
-    prev.disabled = false;
-  } else {
-    next.disabled = true;
-  }
-
+  currentPage = Math.min(
+    currentPage + 1,
+    Math.ceil(displayedHeros.length / rows)
+  );
+  prev.disabled = currentPage === 1;
+  next.disabled = currentPage === Math.ceil(displayedHeros.length / rows);
   page.textContent = currentPage;
-
   fillTable();
 };
 
 prev.onclick = function () {
-  if (currentPage > 1) {
-    currentPage--;
-    next.disabled = false;
-  } else {
-    prev.disabled = true;
-  }
-
+  currentPage = Math.max(currentPage - 1, 1);
+  prev.disabled = currentPage === 1;
+  next.disabled = currentPage === Math.ceil(displayedHeros.length / rows);
   page.textContent = currentPage;
-
   fillTable();
 };
 
@@ -186,7 +209,7 @@ function fillTable() {
   let start = rows * (currentPage - 1);
   let end = Math.min(start + rows, allHeros.length);
 
-  let currHeros = allHeros.slice(start, end);
+  let currHeros = displayedHeros.slice(start, end);
 
   tbody.innerHTML = "";
 
