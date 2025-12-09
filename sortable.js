@@ -1,77 +1,45 @@
 fetch("https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json")
   .then((response) => response.json())
-  .then(loadData);
+  .then((heros) => {
+    heros = parseData(heros);
+    fillTable(heros, 20);
+    initSelectLinstener(heros);
+    initHeadsListners(heros);
+  });
 
-function loadData(heros) {
-  heros = parseData(heros);
+let lastClick = "";
 
+function initSelectLinstener(heros) {
   let select = document.getElementById("select");
-  let value = 20;
-
-  let selected = heros.slice(0, value);
-
-  if (value === 20) {
-    fillTable(selected);
-  }
-
-  headsListners(selected);
 
   select.addEventListener("input", () => {
-    value = select.value;
+    let value = select.value;
 
     if (value === "all") {
       value = heros.length;
     }
-
     value = Number(value);
 
-    selected = heros.slice(0, value);
+    let selected = heros.slice(0, value);
 
     fillTable(selected);
   });
 }
 
-function sorter(data, attr, order) {
-  // data.forEach((hero) => {
-  //   console.log(hero.fullName);
-  // });
-
-  // console.log("----------");
-
-  data.sort((a, b) => {
-    let aV = a[attr];
-    let bV = b[attr];
-
-    if (aV === "-" && bV !== "-") return 1;
-    if (aV !== "-" && bV === "-") return -1;
-    if (aV === "-" && bV === "-") return 0;
-
-    switch (typeof aV) {
-      case "number":
-        return order ? aV - bV : bV - aV;
-
-      case "string":
-        return order ? aV.length - bV.length : bV.length - aV.length;
-    }
-    return 0;
-  });
-
-  data.forEach((hero) => {
-    console.log(hero.full);
-  });
-}
-
-function headsListners(heros) {
+function initHeadsListners(heros) {
   let heads = document.getElementsByTagName("th");
 
   for (const head of heads) {
-    let order = [false];
-
     head.addEventListener("click", () => {
-      sorter(heros, head.id, order);
-      fillTable(heros);
+      sorter(heros, head.id);
 
-      order[0] = !order[0];
+      if (head.id === lastClick) {
+        heros.reverse();
+      } else {
+        lastClick = head.id;
+      }
+
+      fillTable(heros);
     });
   }
 }
@@ -90,20 +58,27 @@ function parseData(heros) {
     h.strength = hero.powerstats.strength || "-";
     h.race = hero.appearance.race || "-";
     h.gender = hero.appearance.gender || "-";
-    h.height = hero.appearance.height || "-";
-    h.weight = hero.appearance.weight || "-";
+    h.height = hero.appearance.height[1] || "-";
+    h.weight = hero.appearance.weight[1] || "-";
     h.birth = hero.biography.placeOfBirth || "-";
     h.alignment = hero.biography.alignment || "-";
     return h;
   });
 }
 
-function fillTable(heros) {
+function fillTable(heros, value) {
   let tbody = document.getElementsByTagName("tbody")[0];
+
+  heros.forEach((hero) => {
+    console.log(hero.full);
+  });
 
   tbody.innerHTML = "";
 
   heros.forEach((hero) => {
+    if (value === 0) {
+      return;
+    }
     let row = document.createElement("tr");
     row.innerHTML = `
       <td><img src="${hero.image}"></td>
@@ -122,7 +97,7 @@ function fillTable(heros) {
       <td>${hero.birth}</td>
       <td>${hero.alignment}</td>
     `;
-
     tbody.appendChild(row);
+    value--;
   });
 }
