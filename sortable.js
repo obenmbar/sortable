@@ -7,6 +7,7 @@ let next = document.getElementById("nextPage");
 
 let displayedHeros = [];
 
+// Fetches data from the API, parses it, and initializes the table and listeners
 fetch("https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json")
   .then((response) => response.json())
   .then((heros) => {
@@ -21,6 +22,7 @@ fetch("https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json")
     initHeadsListners(heros);
   });
 
+// Resets the pagination to page 1 and updates button states
 function reset() {
   currentPage = 1;
   page.textContent = currentPage;
@@ -28,6 +30,7 @@ function reset() {
   next.disabled = false;
 }
 
+// Handles the dropdown change to update the number of rows per page
 function initSelectLinstener() {
   let select = document.getElementById("select");
 
@@ -50,6 +53,7 @@ function initSelectLinstener() {
 let lastClicked = "";
 let ascending = true;
 
+// Separates heroes with missing values ('-') to handle them separately during sort
 function splitDashes(attr) {
   let heros = [];
   let dashes = [];
@@ -68,6 +72,7 @@ function splitDashes(attr) {
   return [heros, dashes];
 }
 
+// Sorts the table data by a specific attribute (column) in ascending or descending order
 function toggleSort(attr) {
   if (lastClicked === attr) {
     ascending = !ascending;
@@ -122,6 +127,7 @@ function toggleSort(attr) {
   fillTable();
 }
 
+// Initializes click listeners for sorting headers and input listener for search functionality
 function initHeadsListners() {
   let heads = document.getElementsByTagName("th");
 
@@ -152,11 +158,12 @@ function initHeadsListners() {
     }
 
     fillTable();
-
+    
     displayedHeros = [...allHeros];
   });
 }
 
+// Cleans and formats raw API data, handling missing values
 function parseData(heros) {
   return heros.map((hero) => {
     let h = {};
@@ -185,6 +192,7 @@ function parseData(heros) {
   });
 }
 
+// Handles the 'Next' button click to show the next page of results
 next.onclick = function () {
   currentPage = Math.min(
     currentPage + 1,
@@ -196,6 +204,7 @@ next.onclick = function () {
   fillTable();
 };
 
+// Handles the 'Previous' button click to show the previous page of results
 prev.onclick = function () {
   currentPage = Math.max(currentPage - 1, 1);
   prev.disabled = currentPage === 1;
@@ -204,6 +213,7 @@ prev.onclick = function () {
   fillTable();
 };
 
+// Renders the table rows based on the current page and pagination settings
 function fillTable() {
   let tbody = document.getElementsByTagName("tbody")[0];
 
