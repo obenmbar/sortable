@@ -1,29 +1,60 @@
+let allHeros = [];
+let currHeros = [];
+let currentPage = 1;
+let rows = 20;
+
 fetch("https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json")
   .then((response) => response.json())
   .then((heros) => {
-    heros = parseData(heros);
-    fillTable(heros, 20);
+    allHeros = parseData(heros);
+    currHeros = allHeros.slice(0, rows);
+    fillTable(currHeros, rows);
     initSelectLinstener(heros);
     initHeadsListners(heros);
   });
 
-let lastClick = "";
+document.getElementById("nextPage").onclick = function () {
+  currentPage++;
+  currHeros = fillTable(heros);
+};
 
 function initSelectLinstener(heros) {
   let select = document.getElementById("select");
 
   select.addEventListener("input", () => {
-    let value = select.value;
+    currVal = select.value;
 
-    if (value === "all") {
-      value = heros.length;
+    if (currVal === "all") {
+      currVal = heros.length;
     }
-    value = Number(value);
+    currVal = Number(currVal);
 
-    let selected = heros.slice(0, value);
-
-    fillTable(selected);
+    fillTable(heros, currVal);
   });
+}
+
+function sorter(heros, attr) {
+  heros.sort((a, b) => {
+    let aV = a[attr];
+    let bV = b[attr];
+
+    const aNum = Number(aV);
+    const bNum = Number(bV);
+
+    if (!isNaN(aNum) && !isNaN(bNum)) {
+      return aNum - bNum;
+    }
+
+    if (aV === "-" && bV !== "-") return 1;
+    if (aV !== "-" && bV === "-") return -1;
+    if (aV === "-" && bV === "-") return 0;
+
+    return String(aV).toLowerCase().localeCompare(String(bV).toLowerCase());
+  });
+
+  // heros.forEach((hero) => {
+  //   console.log(hero.durability);
+  // });
 }
 
 function initHeadsListners(heros) {
@@ -33,13 +64,15 @@ function initHeadsListners(heros) {
     head.addEventListener("click", () => {
       sorter(heros, head.id);
 
-      if (head.id === lastClick) {
-        heros.reverse();
-      } else {
-        lastClick = head.id;
-      }
+      console.log("here");
 
-      fillTable(heros);
+      // if (head.id === lastClick) {
+      //   heros.reverse();
+      // } else {
+      //   lastClick = head.id;
+      // }
+
+      fillTable(heros, currVal);
     });
   }
 }
@@ -66,19 +99,12 @@ function parseData(heros) {
   });
 }
 
-function fillTable(heros, value) {
+function fillTable() {
   let tbody = document.getElementsByTagName("tbody")[0];
-
-  heros.forEach((hero) => {
-    console.log(hero.full);
-  });
 
   tbody.innerHTML = "";
 
-  heros.forEach((hero) => {
-    if (value === 0) {
-      return;
-    }
+  currHeros.forEach((hero) => {
     let row = document.createElement("tr");
     row.innerHTML = `
       <td><img src="${hero.image}"></td>
@@ -98,6 +124,5 @@ function fillTable(heros, value) {
       <td>${hero.alignment}</td>
     `;
     tbody.appendChild(row);
-    value--;
   });
 }
