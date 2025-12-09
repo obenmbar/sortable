@@ -15,7 +15,7 @@
 <body>
     <main class="table" id="customers_table">
         <section class="table__header">
-            <h1> <a href="/index.html">Sortable</a></h1>
+            <h1> <a href="index.html">Sortable</a></h1>
             <div class="input-group">
                 <input type="search" placeholder="Search Data...">
                 <img src="search.png" alt="">
@@ -26,7 +26,7 @@
                     <option value="20" selected>20</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
-                    <option value="all">all</option>
+                    <option value="all result">all result</option>
                 </select>
             </div>
         </section>
@@ -55,9 +55,12 @@
                 </tbody>
             </table>
         </section>
+        <section class="table__footer">
+            <button class="arrow" id="prevPage" disabled> &lt; </button>
+            <div id="pagination" class="pagination-pages"></div>
+            <button class="arrow" id="nextPage"> &gt; </button>
+        </section>
     </main>
-
-    <div class="pagination"></div>
     <script src="sortable.js"></script>
 </body>
 
