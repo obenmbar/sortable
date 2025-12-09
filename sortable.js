@@ -3,14 +3,19 @@ fetch("https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json")
   .then(loadData);
 
 function loadData(heros) {
-  let table = document.getElementsByTagName("tbody")[0];
-  let select = document.getElementById("select");
+  heros = parseData(heros);
 
+  let select = document.getElementById("select");
   let value = 20;
 
+  let selected = heros.slice(0, value);
+
   if (value === 20) {
-    fillTableBody(heros, table, value);
+    fillTable(selected);
   }
+
+  headsListners(selected);
+
   select.addEventListener("input", () => {
     value = select.value;
 
@@ -18,42 +23,106 @@ function loadData(heros) {
       value = heros.length;
     }
 
-    table.innerHTML = "";
-
     value = Number(value);
 
-    fillTableBody(heros, table, value);
+    selected = heros.slice(0, value);
+
+    fillTable(selected);
   });
 }
 
-function fillTableBody(heros, tbody, quant) {
-  let selected = heros.slice(0, quant);
+function sorter(data, attr, order) {
+  // data.forEach((hero) => {
+  //   console.log(hero.fullName);
+  // });
 
-  let cnt = 0;
-  selected.forEach((hero) => {
-    if (cnt === quant) {
-      return;
+  // console.log("----------");
+
+  data.sort((a, b) => {
+    let aV = a[attr];
+    let bV = b[attr];
+
+    if (aV === "-" && bV !== "-") return 1;
+    if (aV !== "-" && bV === "-") return -1;
+    if (aV === "-" && bV === "-") return 0;
+
+    switch (typeof aV) {
+      case "number":
+        return order ? aV - bV : bV - aV;
+
+      case "string":
+        return order ? aV.length - bV.length : bV.length - aV.length;
     }
+    return 0;
+  });
+
+  data.forEach((hero) => {
+    console.log(hero.full);
+  });
+}
+
+function headsListners(heros) {
+  let heads = document.getElementsByTagName("th");
+
+  for (const head of heads) {
+    let order = [false];
+
+    head.addEventListener("click", () => {
+      sorter(heros, head.id, order);
+      fillTable(heros);
+
+      order[0] = !order[0];
+    });
+  }
+}
+
+function parseData(heros) {
+  return heros.map((hero) => {
+    let h = {};
+    h.image = hero.images.xs || "-";
+    h.name = hero.name || "-";
+    h.full = hero.biography.fullName || "-";
+    h.combat = hero.powerstats.combat || "-";
+    h.durability = hero.powerstats.durability || "-";
+    h.intelligence = hero.powerstats.intelligence || "-";
+    h.power = hero.powerstats.power || "-";
+    h.speed = hero.powerstats.speed || "-";
+    h.strength = hero.powerstats.strength || "-";
+    h.race = hero.appearance.race || "-";
+    h.gender = hero.appearance.gender || "-";
+    h.height = hero.appearance.height || "-";
+    h.weight = hero.appearance.weight || "-";
+    h.birth = hero.biography.placeOfBirth || "-";
+    h.alignment = hero.biography.alignment || "-";
+    return h;
+  });
+}
+
+function fillTable(heros) {
+  let tbody = document.getElementsByTagName("tbody")[0];
+
+  tbody.innerHTML = "";
+
+  heros.forEach((hero) => {
     let row = document.createElement("tr");
     row.innerHTML = `
-    <td><img src="${hero.images.xs}"></td>
-    <td>${hero.name}</td>
-    <td>${hero.biography.fullName}</td>
-    <td>${hero.powerstats.intelligence}</td>
-    <td>${hero.powerstats.strength}</td>
-    <td>${hero.powerstats.speed}</td>
-    <td>${hero.powerstats.durability}</td>
-    <td>${hero.powerstats.power}</td>
-    <td>${hero.powerstats.combat}</td>
-    <td>${hero.appearance.race}</td>
-    <td>${hero.appearance.gender}</td>
-    <td>${hero.appearance.height}</td>
-    <td>${hero.appearance.weight}</td>
-    <td>${hero.biography.placeOfBirth}</td>
-    <td>${hero.biography.alignment}</td>
+      <td><img src="${hero.image}"></td>
+      <td>${hero.name}</td>
+      <td>${hero.full}</td>
+      <td>${hero.intelligence}</td>
+      <td>${hero.strength}</td>
+      <td>${hero.speed}</td>
+      <td>${hero.durability}</td>
+      <td>${hero.power}</td>
+      <td>${hero.combat}</td>
+      <td>${hero.race}</td>
+      <td>${hero.gender}</td>
+      <td>${hero.height}</td>
+      <td>${hero.weight}</td>
+      <td>${hero.birth}</td>
+      <td>${hero.alignment}</td>
     `;
-    tbody.appendChild(row);
 
-    cnt++;
+    tbody.appendChild(row);
   });
 }
