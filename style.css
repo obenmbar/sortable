@@ -173,16 +173,6 @@ tbody tr:nth-child(even) {
   background-color: #0000000b;
 }
 
-tbody tr {
-  --delay: 0.1s;
-  transition: 0.5s ease-in-out var(--delay), background-color 0s;
-}
-
-tbody tr.hide {
-  opacity: 0;
-  transform: translateX(100%);
-}
-
 tbody tr:hover {
   background-color: #fff6 !important;
 }
