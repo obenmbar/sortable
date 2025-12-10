@@ -17,7 +17,7 @@ const loadData = () => {
         currentData = data
         renderTable()
     })
-    .catch((error) => { alert(error); })
+        .catch((error) => { alert(error); })
 }
 
 // Renders the table rows based on the current page and data
@@ -146,7 +146,7 @@ const getValue = (hero, column) => {
     if (column === 'gender') return hero.appearance.gender;
     if (column === 'birth') return hero.biography.placeOfBirth;
     if (column === 'alignment') return hero.biography.alignment;
-    
+
     if (column === 'height') {
         let val = hero.appearance.height[1];
         if (!val || val.includes("-")) return 0;
@@ -157,7 +157,7 @@ const getValue = (hero, column) => {
         }
         return number
     }
-    
+
     if (column === 'weight') {
         let val = hero.appearance.weight[1];
         if (!val || val.includes("-")) return 0;
@@ -182,12 +182,12 @@ const sortData = (column) => {
         const isMissingA = check(valA) === '-';
         const isMissingB = check(valB) === '-';
 
-        
+
         if (isMissingA && !isMissingB) return 1;
         if (!isMissingA && isMissingB) return -1;
         if (isMissingA && isMissingB) return 0;
 
-       
+
         if (typeof (valA) === 'number' && typeof (valB) === 'number') {
             return (sortOrder === 'asc') ? valA - valB : valB - valA
         }
