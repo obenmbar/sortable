@@ -10,18 +10,17 @@ const searchInput = document.querySelector('input[type = "search"]')
 const pagination = document.querySelector('#pagination')
 const API_URL = "https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json";
 
+// Fetches data from the API and initializes the table
 const loadData = () => {
     fetch(API_URL).then((response) => response.json()).then((data) => {
         allheros = data
         currentData = data
-
         renderTable()
     })
-        .catch((error) => { alert(error); })
-
+    .catch((error) => { alert(error); })
 }
 
-
+// Renders the table rows based on the current page and data
 const renderTable = () => {
     const tableBody = document.querySelector('tbody')
     tableBody.innerHTML = ""
@@ -59,6 +58,7 @@ const renderTable = () => {
     pagination.innerHTML = currentPage
 }
 
+// Validates and formats missing or empty data values
 const check = (value) => {
     if (value === "" || value === null || value === undefined || value === "-" || parseInt(value) === 0) {
         return "-"
@@ -66,6 +66,7 @@ const check = (value) => {
     return value
 }
 
+// Handles the 'Previous' button click to go back one page
 prevBtn.addEventListener('click', () => {
     if (currentPage > 1) {
         currentPage--
@@ -73,12 +74,13 @@ prevBtn.addEventListener('click', () => {
     }
 })
 
+// Handles the 'Next' button click to go forward one page
 nextBtn.addEventListener('click', () => {
     currentPage++
     renderTable()
 })
 
-
+// Enables or disables pagination buttons based on the current page
 const handleButtons = () => {
     if (currentPage === 1) {
         prevBtn.disabled = true
@@ -94,6 +96,7 @@ const handleButtons = () => {
     }
 }
 
+// Updates the number of items shown per page
 select.addEventListener('change', (val) => {
     const selectedValue = val.target.value
 
@@ -104,10 +107,10 @@ select.addEventListener('change', (val) => {
     }
 
     currentPage = 1
-
     renderTable()
 })
 
+// Filters the data based on the search input
 searchInput.addEventListener('input', (e) => {
     const searchValue = e.target.value.toLowerCase()
     currentData = allheros.filter((hero) => {
@@ -117,6 +120,7 @@ searchInput.addEventListener('input', (e) => {
     renderTable()
 })
 
+// Adds click listeners to table headers to trigger sorting
 headers.forEach((th) => {
     th.addEventListener('click', () => {
         const columnId = th.id
@@ -131,6 +135,7 @@ headers.forEach((th) => {
     })
 })
 
+// Retrieves and normalizes the value for a specific column (including unit conversion)
 const getValue = (hero, column) => {
     if (column === 'name') return hero.name;
     if (column === 'full') return hero.biography.fullName;
@@ -141,6 +146,7 @@ const getValue = (hero, column) => {
     if (column === 'gender') return hero.appearance.gender;
     if (column === 'birth') return hero.biography.placeOfBirth;
     if (column === 'alignment') return hero.biography.alignment;
+    
     if (column === 'height') {
         let val = hero.appearance.height[1];
         if (!val || val.includes("-")) return 0;
@@ -151,8 +157,8 @@ const getValue = (hero, column) => {
         }
         return number
     }
+    
     if (column === 'weight') {
-
         let val = hero.appearance.weight[1];
         if (!val || val.includes("-")) return 0;
 
@@ -167,6 +173,7 @@ const getValue = (hero, column) => {
     return null
 }
 
+// Sorts the current dataset based on the selected column and order
 const sortData = (column) => {
     currentData.sort((a, b) => {
         let valA = getValue(a, column)
@@ -175,10 +182,12 @@ const sortData = (column) => {
         const isMissingA = check(valA) === '-';
         const isMissingB = check(valB) === '-';
 
+        
         if (isMissingA && !isMissingB) return 1;
         if (!isMissingA && isMissingB) return -1;
         if (isMissingA && isMissingB) return 0;
 
+       
         if (typeof (valA) === 'number' && typeof (valB) === 'number') {
             return (sortOrder === 'asc') ? valA - valB : valB - valA
         }
@@ -194,6 +203,5 @@ const sortData = (column) => {
     currentPage = 1;
     renderTable();
 }
-
 
 loadData()
