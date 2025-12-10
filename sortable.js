@@ -1,250 +1,199 @@
-let allHeros = [];
+let allheros = []; let currentData = []; let pageSize = 20;
 let currentPage = 1;
-let rows = 20;
-let page = document.getElementById("pagination");
-let prev = document.getElementById("prevPage");
-let next = document.getElementById("nextPage");
+let sortOrder = 'asc';
+let sortColumn = '';
+const prevBtn = document.getElementById('prevPage')
+const nextBtn = document.getElementById('nextPage')
+const select = document.querySelector('#select')
+const headers = document.querySelectorAll('th[id]')
+const searchInput = document.querySelector('input[type = "search"]')
+const pagination = document.querySelector('#pagination')
+const API_URL = "https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json";
 
-let displayedHeros = [];
+const loadData = () => {
+    fetch(API_URL).then((response) => response.json()).then((data) => {
+        allheros = data
+        currentData = data
 
-// Fetches data from the API, parses it, and initializes the table and listeners
-fetch("https://rawcdn.githack.com/akabab/superhero-api/0.2.0/api/all.json")
-  .then((response) => response.json())
-  .then((heros) => {
-    allHeros = parseData(heros);
-    displayedHeros = [...allHeros];
-    page.textContent = currentPage;
-    //
-    fillTable();
-    //
-    initSelectLinstener();
-    //
-    initHeadsListners(heros);
-  });
+        renderTable()
+    })
+        .catch((error) => { alert(error); })
 
-// Resets the pagination to page 1 and updates button states
-function reset() {
-  currentPage = 1;
-  page.textContent = currentPage;
-  prev.disabled = true;
-  next.disabled = false;
 }
 
-// Handles the dropdown change to update the number of rows per page
-function initSelectLinstener() {
-  let select = document.getElementById("select");
 
-  select.addEventListener("input", () => {
-    reset();
+const renderTable = () => {
+    const tableBody = document.querySelector('tbody')
+    tableBody.innerHTML = ""
 
-    rows = select.value;
+    let start = (currentPage - 1) * pageSize
+    let end = start + pageSize
 
-    if (rows === "all") {
-      rows = allHeros.length;
-      prev.disabled = true;
-      next.disabled = true;
-    }
-    rows = Number(rows);
+    const dataToShow = currentData.slice(start, end)
 
-    fillTable();
-  });
-}
+    dataToShow.forEach((hero) => {
+        const rowHTML = `
+            <tr>
+                <td><img src="${hero.images.xs}" width="40"></td>
+                <td>${hero.name}</td>
+                <td>${check(hero.biography.fullName)}</td>
+                <td>${check(hero.powerstats.combat)}</td>
+                <td>${check(hero.powerstats.durability)}</td>
+                <td>${check(hero.powerstats.intelligence)}</td>
+                <td>${check(hero.powerstats.power)}</td>
+                <td>${check(hero.powerstats.speed)}</td>
+                <td>${check(hero.powerstats.strength)}</td>
+                <td>${check(hero.appearance.race)}</td>
+                <td>${check(hero.appearance.gender)}</td>
+                <td>${check(hero.appearance.height[1])}</td>
+                <td>${check(hero.appearance.weight[1])}</td>
+                <td>${check(hero.biography.placeOfBirth)}</td>
+                <td>${check(hero.biography.alignment)}</td>
+            </tr>
+        `;
 
-let lastClicked = "";
-let ascending = true;
-
-// Separates heroes with missing values ('-') to handle them separately during sort
-function splitDashes(attr) {
-  let heros = [];
-  let dashes = [];
-
-  for (let i = 0; i < displayedHeros.length; i++) {
-    let hero = displayedHeros[i];
-
-    if (typeof hero[attr] === "string" && hero[attr].includes("-")) {
-      dashes.push(hero);
-      continue;
-    }
-
-    heros.push(hero);
-  }
-
-  return [heros, dashes];
-}
-
-// Sorts the table data by a specific attribute (column) in ascending or descending order
-function toggleSort(attr) {
-  if (lastClicked === attr) {
-    ascending = !ascending;
-  } else {
-    ascending = true;
-  }
-
-  let parts = splitDashes(attr);
-
-  parts[0].sort((a, b) => {
-    let aV = a[attr] === "-" ? null : a[attr];
-    let bV = b[attr] === "-" ? null : b[attr];
-
-    if (attr === "weight") {
-      aV = parseInt(aV);
-      bV = parseInt(bV);
-    } else if (attr === "height") {
-      if (aV.includes("meters")) {
-        aV = parseInt(aV) * 100;
-      } else {
-        aV = parseInt(aV);
-      }
-
-      if (bV.includes("meters")) {
-        bV = parseInt(bV) * 100;
-      } else {
-        bV = parseInt(bV);
-      }
-    }
-
-    const aNum = Number(aV);
-    const bNum = Number(bV);
-
-    if (aV === null && bV !== null) return 1;
-    if (aV !== null && bV === null) return -1;
-    if (aV === null && bV === null) return 0;
-
-    if (!isNaN(aNum) && !isNaN(bNum)) {
-      return ascending ? aNum - bNum : bNum - aNum;
-    }
-
-    return ascending
-      ? String(aV).toLowerCase().localeCompare(String(bV).toLowerCase())
-      : String(bV).toLowerCase().localeCompare(String(aV).toLowerCase());
-  });
-
-  lastClicked = attr;
-
-  displayedHeros = parts[0].concat(parts[1]);
-
-  currentPage = 1;
-  fillTable();
-}
-
-// Initializes click listeners for sorting headers and input listener for search functionality
-function initHeadsListners() {
-  let heads = document.getElementsByTagName("th");
-  let search = document.getElementsByTagName("input")[0];
-
-  for (const head of heads) {
-    head.addEventListener("click", () => {
-      search.value = ""
-      reset();
-
-      toggleSort(head.id);
+        tableBody.insertAdjacentHTML('beforeend', rowHTML)
     });
 
-  }
-
-  search.addEventListener("input", (input) => {
-    reset();
-
-    let val = input.target.value;
-
-    displayedHeros = displayedHeros.filter((hero) => {
-      let name = hero.name.toLowerCase();
-
-      val = val.toLowerCase();
-
-      return name.includes(val);
-    });
-
-    if (val === "") {
-      displayedHeros = [...allHeros];
-    }
-
-    fillTable();
-
-    displayedHeros = [...allHeros];
-  });
+    handleButtons()
+    pagination.innerHTML = currentPage
 }
 
-// Cleans and formats raw API data, handling missing values
-function parseData(heros) {
-  return heros.map((hero) => {
-    let h = {};
-    h.image = hero.images.xs || "-";
-    h.name = hero.name || "-";
-    h.full = hero.biography.fullName || "-";
-    h.combat = hero.powerstats.combat || "-";
-    h.durability = hero.powerstats.durability || "-";
-    h.intelligence = hero.powerstats.intelligence || "-";
-    h.power = hero.powerstats.power || "-";
-    h.speed = hero.powerstats.speed || "-";
-    h.strength = hero.powerstats.strength || "-";
-    h.race = hero.appearance.race || "-";
-    h.gender = hero.appearance.gender || "-";
-    h.height = hero.appearance.height[1] || "-";
-    if (/[-]/.test(h.height)) {
-      h.height = "-";
+const check = (value) => {
+    if (value === "" || value === null || value === undefined || value === "-" || parseInt(value) === 0) {
+        return "-"
     }
-    h.weight = hero.appearance.weight[0] || "- lb";
-    if (/[-]/.test(h.weight)) {
-      h.weight = "-";
-    }
-    h.birth = hero.biography.placeOfBirth || "-";
-    h.alignment = hero.biography.alignment || "-";
-    return h;
-  });
+    return value
 }
 
-// Handles the 'Next' button click to show the next page of results
-next.onclick = function () {
-  currentPage = Math.min(
-    currentPage + 1,
-    Math.ceil(displayedHeros.length / rows)
-  );
-  prev.disabled = currentPage === 1;
-  next.disabled = currentPage === Math.ceil(displayedHeros.length / rows);
-  page.textContent = currentPage;
-  fillTable();
-};
+prevBtn.addEventListener('click', () => {
+    if (currentPage > 1) {
+        currentPage--
+        renderTable()
+    }
+})
 
-// Handles the 'Previous' button click to show the previous page of results
-prev.onclick = function () {
-  currentPage = Math.max(currentPage - 1, 1);
-  prev.disabled = currentPage === 1;
-  next.disabled = currentPage === Math.ceil(displayedHeros.length / rows);
-  page.textContent = currentPage;
-  fillTable();
-};
+nextBtn.addEventListener('click', () => {
+    currentPage++
+    renderTable()
+})
 
-// Renders the table rows based on the current page and pagination settings
-function fillTable() {
-  let tbody = document.getElementsByTagName("tbody")[0];
 
-  let start = rows * (currentPage - 1);
-  let end = Math.min(start + rows, allHeros.length);
+const handleButtons = () => {
+    if (currentPage === 1) {
+        prevBtn.disabled = true
+    } else {
+        prevBtn.disabled = false
+    }
 
-  let currHeros = displayedHeros.slice(start, end);
-
-  tbody.innerHTML = "";
-
-  currHeros.forEach((hero) => {
-    let row = document.createElement("tr");
-    row.innerHTML = `
-        <td><img src="${hero.image}"></td>
-        <td>${hero.name}</td>
-        <td>${hero.full}</td>
-        <td>${hero.combat}</td>
-        <td>${hero.durability}</td>
-        <td>${hero.intelligence}</td>
-        <td>${hero.power}</td>
-        <td>${hero.speed}</td>
-        <td>${hero.strength}</td>
-        <td>${hero.race}</td>
-        <td>${hero.gender}</td>
-        <td>${hero.height}</td>
-        <td>${hero.weight}</td>
-        <td>${hero.birth}</td>
-        <td>${hero.alignment}</td>
-      `;
-    tbody.appendChild(row);
-  });
+    const lastPage = Math.ceil(currentData.length / pageSize)
+    if (currentPage === lastPage) {
+        nextBtn.disabled = true
+    } else {
+        nextBtn.disabled = false
+    }
 }
+
+select.addEventListener('change', (val) => {
+    const selectedValue = val.target.value
+
+    if (selectedValue === 'all') {
+        pageSize = allheros.length
+    } else {
+        pageSize = parseInt(selectedValue)
+    }
+
+    currentPage = 1
+
+    renderTable()
+})
+
+searchInput.addEventListener('input', (e) => {
+    const searchValue = e.target.value.toLowerCase()
+    currentData = allheros.filter((hero) => {
+        return hero.name.toLowerCase().includes(searchValue)
+    })
+    currentPage = 1
+    renderTable()
+})
+
+headers.forEach((th) => {
+    th.addEventListener('click', () => {
+        const columnId = th.id
+        if (columnId === sortColumn) {
+            sortOrder = (sortOrder === 'asc') ? 'desc' : 'asc'
+            sortColumn = columnId
+        } else {
+            sortColumn = columnId
+            sortOrder = 'asc'
+        }
+        sortData(columnId);
+    })
+})
+
+const getValue = (hero, column) => {
+    if (column === 'name') return hero.name;
+    if (column === 'full') return hero.biography.fullName;
+    if (['combat', 'durability', 'intelligence', 'power', 'speed', 'strength'].includes(column)) {
+        return hero.powerstats[column];
+    }
+    if (column === 'race') return hero.appearance.race;
+    if (column === 'gender') return hero.appearance.gender;
+    if (column === 'birth') return hero.biography.placeOfBirth;
+    if (column === 'alignment') return hero.biography.alignment;
+    if (column === 'height') {
+        let val = hero.appearance.height[1];
+        if (!val || val.includes("-")) return 0;
+        val = val.replace(/,/g, '')
+        let number = parseFloat(val);
+        if (val.toLowerCase().includes('meters')) {
+            return number * 100
+        }
+        return number
+    }
+    if (column === 'weight') {
+
+        let val = hero.appearance.weight[1];
+        if (!val || val.includes("-")) return 0;
+
+        val = val.replace(/,/g, '');
+        let number = parseFloat(val);
+
+        if (val.toLowerCase().includes("tons")) {
+            return number * 1000;
+        }
+        return number;
+    }
+    return null
+}
+
+const sortData = (column) => {
+    currentData.sort((a, b) => {
+        let valA = getValue(a, column)
+        let valB = getValue(b, column)
+
+        const isMissingA = check(valA) === '-';
+        const isMissingB = check(valB) === '-';
+
+        if (isMissingA && !isMissingB) return 1;
+        if (!isMissingA && isMissingB) return -1;
+        if (isMissingA && isMissingB) return 0;
+
+        if (typeof (valA) === 'number' && typeof (valB) === 'number') {
+            return (sortOrder === 'asc') ? valA - valB : valB - valA
+        }
+        const strA = String(valA).toLowerCase();
+        const strB = String(valB).toLowerCase();
+        if (sortOrder === 'asc') {
+            return strA.localeCompare(strB)
+        } else {
+            return strB.localeCompare(strA)
+        }
+    })
+
+    currentPage = 1;
+    renderTable();
+}
+
+
+loadData()
